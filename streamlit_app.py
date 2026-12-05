@@ -126,6 +126,320 @@ except ImportError:
     from sklearn.ensemble import RandomForestRegressor
     from sklearn.preprocessing import LabelEncoder
 
+# =====================================================================
+# === MODERN UI THEME (paste ONCE, right before the line:  # --- 2. FILE-BASED STORAGE (replaces Firebase) --- )
+# === Visual layer only. Replaces the old CSS automatically - no other edits needed.
+# =====================================================================
+import re as _re_t
+import plotly.graph_objects as go
+import plotly.io as pio
+
+# keep the ORIGINAL st.markdown (safe across Streamlit reruns)
+_ORIG_MD = getattr(st.markdown, "_orig", st.markdown)
+import plotly.graph_objects as go
+import plotly.io as pio
+
+# ------------------------------------------------------------------ module accents
+ACCENTS = {
+    "📊 Dashboard":              ("#2563eb", "#06b6d4"),
+    "🤖 Migo Chatbot":           ("#7c3aed", "#ec4899"),
+    "🛠️ Asset Master Data":      ("#0891b2", "#2563eb"),
+    "📅 Planned Maintenance":    ("#2563eb", "#4f46e5"),
+    "🔧 Work Orders":            ("#0ea5e9", "#2563eb"),
+    "📦 Inventory":              ("#059669", "#10b981"),
+    "🚨 Breakdown Reporting":    ("#ef4444", "#f97316"),
+    "💼 Maintenance Manager":    ("#4f46e5", "#7c3aed"),
+    "💰 OPEX & Spend Analysis":  ("#0d9488", "#2563eb"),
+}
+DEFAULT_ACCENT = ("#2563eb", "#06b6d4")
+
+# ------------------------------------------------------------------ plotly template
+_COLORWAY = ["#2563eb", "#06b6d4", "#8b5cf6", "#f59e0b", "#10b981", "#ef4444", "#ec4899", "#64748b"]
+
+def _register_plotly_template():
+    tpl = go.layout.Template()
+    tpl.layout = go.Layout(
+        font=dict(family="Inter, Segoe UI, Arial, sans-serif", size=13, color="#334155"),
+        title=dict(font=dict(size=16, color="#0f172a"), x=0.01, xanchor="left"),
+        colorway=_COLORWAY,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=24, r=24, t=56, b=24),
+        xaxis=dict(gridcolor="#eef2f7", linecolor="#e2e8f0", zeroline=False, ticks="", title=dict(font=dict(size=12, color="#64748b"))),
+        yaxis=dict(gridcolor="#eef2f7", linecolor="rgba(0,0,0,0)", zeroline=False, ticks="", title=dict(font=dict(size=12, color="#64748b"))),
+        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(size=12)),
+        hoverlabel=dict(bgcolor="#0f172a", font=dict(color="#ffffff", family="Inter, Arial, sans-serif"), bordercolor="#0f172a"),
+        coloraxis=dict(colorbar=dict(outlinewidth=0, thickness=12)),
+    )
+    pio.templates["americana"] = tpl
+    pio.templates.default = "plotly+americana"
+
+_register_plotly_template()
+
+# ------------------------------------------------------------------ base CSS (shared)
+_BASE = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --accent:%A1%; --accent2:%A2%;
+  --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0; --line2:#eef2f7;
+  --card:#ffffff; --bg:#f4f6fb; --radius:14px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.05);
+  --shadow-md:0 4px 14px rgba(15,23,42,.08), 0 2px 4px rgba(15,23,42,.04);
+  --shadow-lg:0 12px 28px rgba(15,23,42,.14), 0 4px 10px rgba(15,23,42,.06);
+}
+
+/* ---------- typography (icons are left untouched) ---------- */
+html, body, .stApp, p, label, li, td, th, h1, h2, h3, h4, h5, h6, input, textarea, button,
+div[data-testid="stMarkdownContainer"], div[data-testid="stCaptionContainer"]{
+  font-family:'Inter','Segoe UI',Arial,Helvetica,sans-serif;
+}
+[data-testid="stIconMaterial"]{font-family:"Material Symbols Rounded" !important;}
+
+/* ---------- app canvas ---------- */
+.stApp{
+  background:
+    radial-gradient(1100px 420px at 8% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    radial-gradient(900px 380px at 100% 0%, color-mix(in srgb, var(--accent2) 8%, transparent), transparent 70%),
+    var(--bg);
+  color:var(--ink2);
+}
+header[data-testid="stHeader"]{background:rgba(244,246,251,.72); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+footer, #MainMenu{visibility:hidden;}
+.block-container{padding-top:2.2rem; padding-bottom:3rem; max-width:1500px;}
+
+h1{color:var(--ink); font-weight:800 !important; letter-spacing:-.025em; font-size:2rem !important;}
+h1::after{content:""; display:block; width:56px; height:4px; border-radius:4px; margin-top:.55rem;
+          background:linear-gradient(90deg,var(--accent),var(--accent2));}
+h2{color:var(--ink); font-weight:700 !important; letter-spacing:-.02em;}
+h3, h4{color:var(--ink); font-weight:650 !important; letter-spacing:-.015em;}
+hr{border:none !important; height:1px; background:var(--line) !important; margin:1.4rem 0 !important;}
+[data-testid="stCaptionContainer"]{color:var(--muted);}
+code{background:#eef2ff; color:#3730a3; border-radius:6px; padding:.1rem .35rem;}
+
+/* ---------- sidebar (dark navigation) ---------- */
+section[data-testid="stSidebar"]{
+  background:linear-gradient(180deg,#0b1220 0%,#111c33 60%,#0f1a2e 100%);
+  border-right:1px solid rgba(255,255,255,.06);
+}
+section[data-testid="stSidebar"] > div{padding-top:1rem;}
+section[data-testid="stSidebar"] *{color:#e2e8f0 !important;}
+section[data-testid="stSidebar"] h3{font-size:.72rem !important; text-transform:uppercase; letter-spacing:.12em; color:#94a3b8 !important; font-weight:700 !important; margin-top:.4rem;}
+section[data-testid="stSidebar"] h3::after, section[data-testid="stSidebar"] h1::after{display:none;}
+section[data-testid="stSidebar"] hr{background:rgba(255,255,255,.08) !important;}
+section[data-testid="stSidebar"] img{background:#fff; border-radius:14px; padding:8px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapsedControl"]{color:#fff !important; background:transparent !important;}
+[data-testid="stSidebarCollapsedControl"] i{color:#fff !important;}
+
+/* sidebar file uploader */
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]{
+  background:rgba(255,255,255,.05); border:1px dashed rgba(148,163,184,.55); border-radius:12px;}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button,
+section[data-testid="stSidebar"] .stDownloadButton>button{
+  background:linear-gradient(135deg,#2563eb,#06b6d4) !important; border:none !important;}
+section[data-testid="stSidebar"] details, section[data-testid="stSidebar"] [data-testid="stExpander"]{
+  background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.08) !important; box-shadow:none !important;}
+section[data-testid="stSidebar"] summary:hover{background:rgba(255,255,255,.05) !important;}
+
+/* sidebar logout */
+section[data-testid="stSidebar"] .stButton>button{
+  background:rgba(239,68,68,.14) !important; border:1px solid rgba(239,68,68,.45) !important; box-shadow:none !important;}
+section[data-testid="stSidebar"] .stButton>button:hover{background:rgba(239,68,68,.28) !important; transform:none;}
+section[data-testid="stSidebar"] .stButton>button p{color:#fecaca !important;}
+
+/* sidebar menu = nav items instead of radio dots */
+section[data-testid="stSidebar"] div[role="radiogroup"]{gap:4px;}
+section[data-testid="stSidebar"] label[data-baseweb="radio"]{
+  width:100%; padding:10px 14px; border-radius:10px; margin:0; cursor:pointer;
+  border:1px solid transparent; transition:all .18s ease; align-items:center;}
+section[data-testid="stSidebar"] label[data-baseweb="radio"] > div:first-child{display:none;}
+section[data-testid="stSidebar"] label[data-baseweb="radio"]:hover{background:rgba(255,255,255,.07);}
+section[data-testid="stSidebar"] label[data-baseweb="radio"] p{font-size:.93rem; font-weight:500; margin:0;}
+section[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked){
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);}
+section[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) p{color:#fff !important; font-weight:700;}
+
+/* ---------- KPI cards ---------- */
+div[data-testid="stMetric"], div.stMetric{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; box-shadow:var(--shadow-sm); position:relative; overflow:hidden;
+  transition:transform .2s ease, box-shadow .2s ease;}
+div[data-testid="stMetric"]::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+  background:linear-gradient(180deg,var(--accent),var(--accent2));}
+div[data-testid="stMetric"]:hover{transform:translateY(-2px); box-shadow:var(--shadow-md);}
+div[data-testid="stMetricLabel"] p{color:var(--muted) !important; font-size:.78rem !important; font-weight:600 !important;
+  text-transform:uppercase; letter-spacing:.06em;}
+div[data-testid="stMetricValue"]{color:var(--ink) !important; font-weight:800 !important; letter-spacing:-.02em; font-size:1.7rem !important;}
+div[data-testid="stMetricValue"] > div, div[data-testid="stMetricLabel"] p, div[data-testid="stMetricDelta"] > div{
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important; word-break:break-word;}
+
+/* ---------- buttons ---------- */
+.stButton>button, .stDownloadButton>button, .stFormSubmitButton>button,
+[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-primary"]{
+  background:linear-gradient(135deg,var(--accent),var(--accent2)) !important;
+  color:#fff !important; border:none !important; border-radius:10px !important;
+  font-weight:600 !important; letter-spacing:.01em; padding:.55rem 1.1rem;
+  box-shadow:0 2px 6px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;}
+.stButton>button p, .stDownloadButton>button p, .stFormSubmitButton>button p{color:#fff !important; font-weight:600;}
+.stButton>button:hover, .stDownloadButton>button:hover, .stFormSubmitButton>button:hover{
+  transform:translateY(-1px); filter:brightness(1.07);
+  box-shadow:0 8px 18px color-mix(in srgb, var(--accent) 40%, transparent);}
+.stButton>button:active, .stDownloadButton>button:active, .stFormSubmitButton>button:active{transform:translateY(0); filter:brightness(.97);}
+.stButton>button:focus-visible{outline:3px solid color-mix(in srgb, var(--accent) 35%, transparent) !important;}
+.stButton>button:disabled{background:#e2e8f0 !important; box-shadow:none !important;}
+.stButton>button:disabled p{color:#94a3b8 !important;}
+
+/* ---------- tabs = segmented pills ---------- */
+.stTabs [data-baseweb="tab-list"]{gap:4px; background:#e8edf6; padding:5px; border-radius:12px; border:none; overflow-x:auto;}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"]{display:none !important;}
+.stTabs [data-baseweb="tab"]{
+  height:auto; padding:9px 16px; border-radius:9px; border:none !important; background:transparent;
+  color:var(--muted); font-weight:600; white-space:nowrap; transition:all .15s ease;}
+.stTabs [data-baseweb="tab"]:hover{color:var(--ink); background:rgba(255,255,255,.6);}
+.stTabs [aria-selected="true"]{background:#fff !important; color:var(--accent) !important; box-shadow:var(--shadow-sm); font-weight:700;}
+.stTabs [data-baseweb="tab-panel"]{padding-top:1.2rem;}
+
+/* ---------- inputs ---------- */
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div, [data-baseweb="textarea"], textarea{
+  border-radius:10px !important; background:#fff !important; border-color:var(--line) !important;}
+[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within, [data-baseweb="textarea"]:focus-within{
+  border-color:var(--accent) !important; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) !important;}
+label p{font-weight:600; color:var(--ink2);}
+[data-baseweb="tag"]{background:color-mix(in srgb, var(--accent) 12%, #fff) !important; color:var(--accent) !important; border-radius:8px !important;}
+[data-baseweb="tag"] span{color:var(--accent) !important;}
+div[data-testid="stSlider"] [role="slider"]{background:var(--accent) !important;}
+
+/* main-area radios / checkboxes */
+[data-testid="stMain"] label[data-baseweb="radio"]{padding:6px 12px; border-radius:9px; border:1px solid var(--line); background:#fff; margin-right:6px;}
+[data-testid="stMain"] label[data-baseweb="radio"]:has(input:checked){border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, #fff);}
+
+/* ---------- cards: expanders, forms, containers, tables, charts ---------- */
+div[data-testid="stExpander"], details{
+  background:var(--card) !important; border:1px solid var(--line) !important; border-radius:var(--radius) !important;
+  box-shadow:var(--shadow-sm); overflow:hidden;}
+div[data-testid="stExpander"] summary, details summary{font-weight:600; color:var(--ink); padding:.7rem 1rem;}
+div[data-testid="stExpander"] summary:hover{background:#f8fafc;}
+div[data-testid="stForm"]{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.4rem; box-shadow:var(--shadow-sm);}
+div[data-testid="stVerticalBlockBorderWrapper"]{border-radius:var(--radius);}
+div[data-testid="stDataFrame"], div[data-testid="stTable"]{
+  border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-sm); background:#fff;}
+div[data-testid="stPlotlyChart"]{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:10px 8px 2px 8px; box-shadow:var(--shadow-sm);}
+div[data-testid="stImage"] img{border-radius:12px;}
+[data-testid="stFileUploaderDropzone"]{background:#fff; border:1.5px dashed #c7d2e5; border-radius:14px; transition:all .15s ease;}
+[data-testid="stFileUploaderDropzone"]:hover{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 5%, #fff);}
+div[data-testid="stAlert"]{border-radius:12px; border:1px solid var(--line); box-shadow:var(--shadow-sm);}
+div[data-testid="stProgress"] > div > div > div{background:linear-gradient(90deg,var(--accent),var(--accent2)) !important;}
+
+/* tables: keep the original "hide index column" behaviour */
+thead tr th:first-child{display:none}
+tbody th{display:none}
+div[data-testid="stTable"] table{border-collapse:collapse; width:100%;}
+div[data-testid="stTable"] thead th{background:#f1f5f9; color:var(--muted); font-size:.74rem; text-transform:uppercase; letter-spacing:.06em;}
+div[data-testid="stTable"] td, div[data-testid="stTable"] th{padding:.6rem .8rem !important; border-bottom:1px solid var(--line2) !important;}
+
+/* ---------- chat (Migo) ---------- */
+div[data-testid="stChatMessage"]{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1rem 1.1rem; box-shadow:var(--shadow-sm); margin-bottom:.6rem;}
+div[data-testid="stChatInput"]{border-radius:16px; box-shadow:var(--shadow-md);}
+div[data-testid="stChatInput"] textarea{background:#fff !important;}
+
+/* ---------- toast + scrollbar ---------- */
+div[data-testid="stToast"]{border-radius:12px; box-shadow:var(--shadow-lg);}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-thumb{background:#cbd5e1; border-radius:10px; border:2px solid transparent; background-clip:content-box;}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8; background-clip:content-box; border:2px solid transparent;}
+</style>
+"""
+
+def _base(accent, accent2):
+    return _BASE.replace("%A1%", accent).replace("%A2%", accent2)
+
+# ------------------------------------------------------------------ public API
+def apply_theme(module_name):
+    a1, a2 = ACCENTS.get(module_name, DEFAULT_ACCENT)
+    _ORIG_MD(_base(a1, a2), unsafe_allow_html=True)
+
+
+def login_css():
+    _ORIG_MD(_base("#2563eb", "#06b6d4") + """
+<style>
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none;}
+.stApp{
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(37,99,235,.22), transparent 60%),
+    radial-gradient(800px 500px at 90% 90%, rgba(6,182,212,.20), transparent 60%),
+    linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#e0f2fe 100%);
+}
+.block-container{padding-top:7vh; max-width:1100px;}
+h2{text-align:center; margin-bottom:0;}
+h2::after{content:""; display:block; width:48px; height:4px; border-radius:4px; margin:.6rem auto 0;
+          background:linear-gradient(90deg,#2563eb,#06b6d4);}
+div[data-testid="stForm"]{padding:2rem; border-radius:20px; box-shadow:0 20px 50px rgba(15,23,42,.12);}
+div[data-testid="stForm"] button{width:100%; padding:.7rem 1rem;}
+.login-box{background:#fff; padding:40px; border-radius:16px; box-shadow:var(--shadow-md); text-align:center;}
+</style>""", unsafe_allow_html=True)
+
+
+def scan_css():
+    """Mobile-first operator / technician page opened from a machine QR code (red accent = report)."""
+    _ORIG_MD(_base("#e11d48", "#f97316") + """
+<style>
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none;}
+.block-container{max-width:760px; padding-top:1.2rem; padding-left:1rem; padding-right:1rem;}
+.stApp{
+  background:
+    radial-gradient(700px 380px at 0% 0%, rgba(249,115,22,.16), transparent 65%),
+    radial-gradient(700px 380px at 100% 0%, rgba(225,29,72,.10), transparent 65%),
+    #fff7f2;
+}
+.asset-card{background:#fff; border:1px solid var(--line); border-left:6px solid #2563eb; border-radius:14px;
+            padding:14px 18px; margin:10px 0 16px 0; box-shadow:var(--shadow-md);}
+.asset-card b{font-size:1.15rem; color:var(--ink);}
+.asset-card code{background:#eff6ff; color:#1d4ed8;}
+.stFormSubmitButton>button, .stButton>button{width:100%; padding:.8rem 1rem; font-size:1rem;}
+h1::after, h2::after{display:none;}
+div[data-testid="stMetric"]{padding:12px 14px;}
+div[data-testid="stMetricValue"]{font-size:1.3rem !important;}
+</style>""", unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------ auto-swap of the old CSS
+_BG_TO_MODULE = {
+    "linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)": "📊 Dashboard",
+    "linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)": "🤖 Migo Chatbot",
+    "linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%)": "🛠️ Asset Master Data",
+    "linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%)": "📅 Planned Maintenance",
+    "linear-gradient(to top, #dfe9f3 0%, white 100%)": "🔧 Work Orders",
+    "linear-gradient(to right, #ece9e6, #ffffff)": "📦 Inventory",
+    "linear-gradient(to right, #ffecd2 0%, #fcb69f 100%)": "🚨 Breakdown Reporting",
+    "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)": "💼 Maintenance Manager",
+    "linear-gradient(135deg, #eef2f7 0%, #d5e3f0 100%)": "💰 OPEX & Spend Analysis",
+}
+
+def _themed_markdown(body="", *args, **kwargs):
+    """Intercepts the app's old <style> blocks and renders the modern theme instead. Everything else passes through."""
+    if kwargs.get("unsafe_allow_html") and isinstance(body, str) and "<style>" in body:
+        if ".login-box" in body:                      # login screen
+            return login_css()
+        if ".asset-card" in body:                     # QR scan page
+            return scan_css()
+        if "SIDEBAR STYLING" in body:                 # main app styling (add_sap_styling)
+            for bg, mod in _BG_TO_MODULE.items():
+                if bg in body:
+                    return apply_theme(mod)
+            return apply_theme("")
+        return None                                   # other old inline CSS: dropped (new theme covers it)
+    return _ORIG_MD(body, *args, **kwargs)
+
+_themed_markdown._orig = _ORIG_MD
+st.markdown = _themed_markdown
+# =================== END OF MODERN UI THEME BLOCK ===================
+
+
 # --- 2. FILE-BASED STORAGE (replaces Firebase) ---
 # All data lives in st.session_state.store = {collection_name: [documents]}.
 # The user downloads it as a JSON backup file and uploads it again to resume.
